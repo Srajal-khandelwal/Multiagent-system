@@ -25,13 +25,8 @@ USER appuser
 ENV PORT=8501
 EXPOSE 8501
 
-# Container health check hits Streamlit's built-in health endpoint.
-# Shell form so $PORT expands at runtime.
-HEALTHCHECK --interval=30s --timeout=5s --start-period=25s --retries=3 \
-    CMD python -c "import os,urllib.request,sys; sys.exit(0 if urllib.request.urlopen(f'http://localhost:{os.environ.get(\"PORT\",\"8501\")}/_stcore/health').status==200 else 1)"
+# Health checking is handled by the platform via railway.json
+# (healthcheckPath: /_stcore/health), so no Docker HEALTHCHECK is needed here.
 
 # Shell form so $PORT is substituted by the platform at start.
-CMD streamlit run streamlit_app.py \
-    --server.port=$PORT \
-    --server.address=0.0.0.0 \
-    --server.headless=true
+CMD streamlit run streamlit_app.py --server.port=$PORT --server.address=0.0.0.0 --server.headless=true
